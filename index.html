@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotaxi Crashes and DC</title>
+<meta name="description" content="A scrolling story on what 1,550 federal robotaxi crash reports can and cannot tell DC as it decides whether to authorize commercial robotaxi service.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Overpass:wght@400;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="dots" aria-label="Story sections"></nav>
+
+<!-- 01 Cover -->
+<section class="scene cover" id="s-cover" data-label="Cover">
+  <canvas id="lidar" aria-hidden="true"></canvas>
+  <svg class="cabin" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path class="cabin-frame" d="M0,0 H1600 V70 Q800,40 0,70 Z"/>
+    <path class="cabin-frame" d="M0,0 L110,0 L300,640 L0,700 Z"/><path class="cabin-frame" d="M1600,0 L1490,0 L1300,640 L1600,700 Z"/>
+    <path class="dash" d="M0,640 Q800,560 1600,640 V900 H0 Z"/><path class="dash-edge" d="M0,640 Q800,560 1600,640"/>
+    <g class="screen"><rect x="690" y="655" width="300" height="110" rx="10"/><text x="840" y="700" text-anchor="middle" class="scr-1">AUTONOMOUS</text><text x="840" y="738" text-anchor="middle" class="scr-2">24 MPH · LIDAR ACTIVE</text></g>
+    <g transform="translate(330 850)"><g class="wheel"><circle r="190" class="wheel-rim"/><circle r="150" class="wheel-gap"/><path class="wheel-spoke" d="M-150,0 H-55 M55,0 H150 M0,55 V150"/><circle r="55" class="wheel-hub"/><text y="8" text-anchor="middle" class="wheel-txt">NO DRIVER</text></g></g>
+  </svg>
+  <div class="hud mono" aria-hidden="true"><p>LIDAR · 360° · 10 HZ</p><p>OBJECTS TRACKED: <span id="hud-objects">27</span></p></div>
+  <div class="cover-text">
+    <p class="form-tag">FILE: NHTSA SGO / ADS INCIDENT REPORTS · 06.2025–09.2026</p>
+    <h1 class="cover-title">Driverless, Not Crashless</h1>
+    <p class="cover-sub">Text and Pattern Mining of 1,550 NHTSA Robotaxi Crash Reports to Inform DC Policy</p>
+  </div>
+  <p class="cover-by mono"><span id="cover-name"></span>Georgetown University · Data Science III (PPOL 5205) · Fall 2026</p>
+  <p class="scroll-cue cover-cue">Scroll <span aria-hidden="true">↓</span></p>
+</section>
+
+<!-- 02 Opening -->
+<section class="scene opening" id="s-open" data-label="Start">
+  <div class="opening-bg" role="img" aria-label="A driverless robotaxi stopped at an intersection"></div>
+  <div class="opening-text">
+    <h1>Have you ever seen a robotaxi?</h1>
+    <p class="lede">They are coming to more U.S. cities, and DC is deciding whether to let them in. Here is what <span class="hl" id="n-crashes">1,550</span> federal crash reports say about how robotaxis crash, and what the reports leave out.</p>
+    <p class="scroll-cue">Scroll <span aria-hidden="true">↓</span></p>
+  </div>
+  <p class="credit">Photo: Hoseung Han / Unsplash</p>
+</section>
+
+<!-- 02 Why important now -->
+<section class="scene" id="s-now" data-label="Why now">
+  <div class="wrap two-col map-col">
+    <div class="copy">
+      <p class="sec"><b>03</b> Why important now?</p>
+      <h2>In six years, robotaxis went from one metro to a dozen.</h2>
+      <p>Driverless cars now carry paying riders from Phoenix to Miami. In DC, only test vehicles drive. The DC Council held its first hearing on a bill to authorize commercial service in July 2026, and a vote is expected this fall.</p>
+      <button class="ghost" id="replay-map" type="button">↻ Replay</button>
+    </div>
+    <figure class="viz">
+      <div class="map-wrap">
+        <div id="metro-map" class="map" aria-label="Map of U.S. metros with public robotaxi rides, appearing by the year service began; Washington, DC appears last with a question mark"></div>
+        <div class="year-overlay"><span id="year">2020</span><span id="metro-count" class="mono"></span></div>
+      </div>
+      <ul id="metro-list" class="metro-list"></ul>
+      <figcaption>Year public robotaxi rides began in each metro (Waymo, Zoox or Tesla). Sources: Business Insider (2025); Electrek (2026); The Charge Port (2026).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 03 Guess -->
+<section class="scene" id="s-guess" data-label="Guess">
+  <div class="wrap">
+    <p class="sec"><b>04</b> Take a guess</p>
+    <h2>Which kind of robotaxi crash do you think is most common?</h2>
+    <p class="note">Pick one. The answer is on the next page.</p>
+    <div class="guess-grid" id="guess-grid"></div>
+    <p class="guess-feedback mono" id="guess-feedback" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- 04 Answer -->
+<section class="scene" id="s-answer" data-label="Answer">
+  <div class="wrap two-col">
+    <figure class="viz big-anim sketch" aria-label="Diagram: a car drives up behind a stopped robotaxi and hits its rear bumper"></figure>
+    <div class="copy">
+      <p class="sec"><b>05</b> The answer</p>
+      <h2>In half of all crashes, the robotaxi was standing still.</h2>
+      <p id="your-guess" class="your-guess mono"></p>
+      <div class="bars" id="scenario-bars"></div>
+      <div class="hit-where">
+        <p class="hw-title mono">Of robotaxis that were hit, how many were hit from behind?</p>
+        <div class="hw-row"><span class="hw-lab">Stopped</span><div class="hw-blocks" id="hw-stopped"></div><b class="hw-frac" id="hw-stopped-frac">2 in 3</b></div>
+        <div class="hw-row"><span class="hw-lab">Moving</span><div class="hw-blocks" id="hw-moving"></div><b class="hw-frac" id="hw-moving-frac">2 in 5</b></div>
+      </div>
+      <p class="source">Bars: share of 1,550 reported crashes. Blocks: share of crashes in each group where the robotaxi was hit in the rear. Source: NHTSA Standing General Order, ADS incident reports.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 Pedestrians -->
+<section class="scene" id="s-ped" data-label="Pedestrians">
+  <div class="wrap ped">
+    <div class="ped-main">
+      <div class="ped-photo" aria-hidden="true"></div>
+      <div class="ped-card">
+        <p class="sec"><b>06</b> Rare, but serious</p>
+        <h2>Crashes with pedestrians and cyclists are rare. Most of them injured someone.</h2>
+        <div class="waffle-row">
+          <div class="waffle big" id="waffle-ped" aria-hidden="true"></div>
+          <p class="waffle-label"><span class="big-num" id="ped-rate">63</span>of every 100 crashes with a pedestrian, cyclist or scooter rider injured someone.<span class="mono small block" id="ped-n">n = 15 of 24 crashes</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="ped-side">
+      <figure class="ped-anim" id="ped-anim" aria-label="Animation: a robotaxi approaches a crosswalk at night, brakes, and makes contact with a pedestrian"></figure>
+      <p class="side-head mono">Compare</p>
+      <div class="mini"><div class="waffle small" id="waffle-car" aria-hidden="true"></div><p><strong id="car-rate">12</strong>of 100 with other cars, SUVs, pickups or vans</p></div>
+      <div class="mini"><div class="waffle small" id="waffle-truck" aria-hidden="true"></div><p><strong id="truck-rate">4</strong>of 100 with heavy trucks or buses</p></div>
+      <p class="source">Crashes with known severity. "Injured someone" means any alleged injury, minor to fatal.</p>
+    </div>
+  </div>
+  <p class="credit">Photo: Jonas Gerlach / Unsplash</p>
+</section>
+
+<!-- 06 Topic model -->
+<section class="scene tall" id="s-topics" data-label="Narratives">
+  <div class="wrap">
+    <p class="sec"><b>07</b> Method 1 · Structural topic model</p>
+    <h2>Nine scenarios hiding in 1,525 crash narratives</h2>
+    <p class="note">Two in three describe a robotaxi that was stopped or following the rules when it was hit. Click a bar to read a real report.</p>
+    <div class="topic-viz">
+      <div>
+        <div class="topic-bars" id="topic-bars"></div>
+        <div class="legend-row mono"><span class="tag up">▲ more when injured</span><span class="tag down">▼ less when injured</span><span class="tag flat">no clear difference</span></div>
+      </div>
+      <aside class="evidence" id="evidence" aria-live="polite"></aside>
+    </div>
+    <details class="how method" open>
+      <summary>Behind the method</summary>
+      <div class="method-grid">
+        <div class="m-block">
+          <p class="m-head mono">1 · Clean the text</p>
+          <div class="flow"><span><b>1,525</b>narratives</span><i>→</i><span><b>373</b>words kept of 2,080</span><i>→</i><span><b>9</b>topics</span></div>
+          <p class="m-note">Removed report template phrases, company names, places and injury words. Dropping words used in fewer than 10 narratives cut 82% of distinct words but only 8% of the text.</p>
+        </div>
+        <div class="m-block">
+          <p class="m-head mono">2 · Choose the number of topics (K)</p>
+          <img class="m-img" src="images/stm_tradeoff.png" alt="Scatter of semantic coherence against exclusivity for models with 4 to 15 topics; 6, 7 and 9 highlighted as candidates">
+          <p class="m-note">Compared K = 4 to 15. Coherence falls sharply after 9. Of the candidates (6, 7, 9), K = 9 was the most detailed model in which every topic still read clearly.</p>
+        </div>
+        <div class="m-block">
+          <p class="m-head mono">3 · Check against checkbox fields</p>
+          <div class="check-rows" id="check-rows"></div>
+          <p class="m-note">Share of crashes with the checkbox, among crashes where the topic is largest (blue) vs. all crashes (gray). The model never saw these fields.</p>
+        </div>
+      </div>
+    </details>
+    <p class="source">Bar = average share of a narrative assigned to the topic. Injury: difference in topic share, injury vs. no injury, 95% interval. Quotes shortened; [street] = redacted name.</p>
+  </div>
+</section>
+
+<!-- 07 Association rules -->
+<section class="scene tall" id="s-rules" data-label="Rules">
+  <div class="wrap">
+    <p class="sec"><b>08</b> Method 2 · Association rule mining</p>
+    <h2>If this, then that</h2>
+    <p class="note">Each bar shows how many times more often the outcome follows than chance alone would predict.</p>
+    <div class="lift-chart">
+      <p class="group mono">How crashes happen</p>
+      <div id="rules-typical"></div>
+      <p class="group mono">When someone gets hurt <span class="muted">· average injury rate 10.3%</span></p>
+      <div id="rules-injury"></div>
+      <div class="lift-axis mono" id="lift-axis"></div>
+    </div>
+    <details class="how method" open>
+      <summary>Behind the method</summary>
+      <div class="method-grid two">
+        <div class="m-block">
+          <p class="m-head mono">1 · Thresholds</p>
+          <table class="thresh">
+            <thead><tr><th></th><th>How crashes happen</th><th>Injury</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><th>Support</th><td>5% (≈78 crashes)</td><td>≥ 10 crashes</td><td>Smaller patterns are too thin to trust</td></tr>
+              <tr><th>Confidence</th><td>0.6</td><td>0.2</td><td>Injury base rate is 10%, so 0.2 = twice the average</td></tr>
+              <tr><th>Lift</th><td>≥ 1.5</td><td>≥ 1.5</td><td>At least 50% more often than chance</td></tr>
+              <tr><th>Conditions</th><td>≤ 3</td><td>≤ 3</td><td>Longer rules are hard to read</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="m-block">
+          <p class="m-head mono">2 · Keep only stable rules</p>
+          <div class="funnel" id="funnel"></div>
+          <p class="m-note">A rule is stable if it passes the thresholds in both halves of at least 90 of 100 random splits. Shown below: the clearest rule from each family. Sensitivity: at support 3%, all 24 rules return; at 7%, 15 of 24.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- 08 Agreement -->
+<section class="scene" id="s-agree" data-label="Agreement">
+  <div class="wrap">
+    <p class="sec"><b>09</b> Checking the work</p>
+    <h2>Four findings both methods agree on</h2>
+    <p class="note">The rules read checkbox fields. The topics read free text. Where they overlap, the finding stands on firmer ground.</p>
+    <div class="venn" role="group" aria-label="Venn diagram of findings from association rules, the topic model, and both">
+      <svg viewBox="0 -34 960 556" aria-hidden="true">
+        <defs><clipPath id="clip-left"><ellipse cx="315" cy="244" rx="305" ry="244"/></clipPath></defs>
+        <ellipse class="lens" cx="645" cy="244" rx="305" ry="244" clip-path="url(#clip-left)"/>
+        <ellipse class="ring" cx="315" cy="244" rx="305" ry="244"/>
+        <ellipse class="ring" cx="645" cy="244" rx="305" ry="244"/>
+        <text class="ring-label" x="315" y="-12" text-anchor="middle">ASSOCIATION RULES · CHECKBOX FIELDS</text>
+        <text class="ring-label" x="645" y="512" text-anchor="middle">TOPIC MODEL · NARRATIVES</text>
+      </svg>
+      <div class="v-group v-left"><p class="v-head mono">Only the rules</p><ul>
+        <li tabindex="0"><span class="v-thumb" data-scene="ped"></span><b>Pedestrian or cyclist → injury</b><span class="mono v-detail">6.1× average · 24 crashes, too few for a topic</span></li>
+      </ul></div>
+      <div class="v-group v-mid"><p class="v-head mono">Both</p><ul>
+        <li tabindex="0"><span class="v-thumb" data-scene="stopsign"></span><b>Rear-ended while stopped</b><span class="mono v-detail">rules 91% · topics 33%</span></li>
+        <li tabindex="0"><span class="v-thumb plus" data-scene="queue"></span><b>Rear-ends injure more</b><span class="mono v-detail">2.6–2.9× · +6.4 pts</span></li>
+        <li tabindex="0"><span class="v-thumb" data-scene="narrow"></span><b>Large vehicles, few injuries</b><span class="mono v-detail">3.5% injured · −8.2 pts</span></li>
+        <li tabindex="0"><span class="v-thumb" data-scene="backing"></span><b>Backed into the front</b><span class="mono v-detail">72% · in 2 topics</span></li>
+      </ul></div>
+      <div class="v-group v-right"><p class="v-head mono">Only the narratives</p><ul>
+        <li tabindex="0"><span class="v-thumb" data-scene="pickup"></span><b>Curbside pickup</b><span class="mono v-detail">10.6% of narrative content</span></li>
+        <li tabindex="0"><span class="v-thumb" data-scene="dualleft"></span><b>Dual left turns</b><span class="mono v-detail">11.0%</span></li>
+        <li tabindex="0"><span class="v-thumb" data-scene="lot"></span><b>Lot-entrance scrapes</b><span class="mono v-detail">6.0%</span></li>
+        <li tabindex="0"><span class="v-thumb" data-scene="hazard"></span><b>Downed utility lines</b><span class="mono v-detail">within a 7.3% topic</span></li>
+      </ul></div>
+    </div>
+    <div id="agree-table" hidden></div>
+  </div>
+</section>
+
+<!-- 09 Data gaps -->
+<section class="scene" id="s-gaps" data-label="Gaps">
+  <div class="wrap two-col">
+    <figure class="viz">
+      <div id="state-map" class="map" aria-label="Map of reported robotaxi crashes by state"></div>
+      <figcaption><span id="top3-share">87%</span> of reported crashes happened in California, Texas and Arizona. Darker = more crashes.</figcaption>
+    </figure>
+    <div class="copy">
+      <p class="sec"><b>10</b> What the data cannot tell us</p>
+      <h2>No winter, and no miles</h2>
+      <div class="zero-card"><span class="zero" id="snow-zero">0</span><p><strong>crashes in snow.</strong> Almost every report comes from places where it rarely snows. DC averages 13.7 inches of snow a year (NOAA). The data cannot show how robotaxis handle a DC winter.</p></div>
+      <div class="zero-card"><span class="zero">0</span><p><strong>miles driven are reported.</strong> More robotaxis on the road means more crashes, even if every trip is just as safe. Without miles, a crash count cannot say whether robotaxis are safer or riskier than human drivers.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 DC options -->
+<section class="scene" id="s-dc" data-label="DC options">
+  <div class="wrap">
+    <p class="sec"><b>11</b> For the DC Council and DDOT</p>
+    <h2>Three options DC could consider</h2>
+    <p class="note">Each starts from a finding in the data.</p>
+    <ol class="options">
+      <li><span class="o-stat">0 mi</span><p class="o-find">of driving are reported, so crash rates cannot be calculated</p><p class="o-label mono act">Option</p><p class="o-act-text">Require miles and trips in DC, by ward and month</p></li>
+      <li><span class="o-stat">1 in 10</span><p class="o-find">narratives: a robotaxi parked in a travel lane to load riders, then clipped</p><p class="o-label mono act">Option</p><p class="o-act-text">Designate pickup and drop-off zones downtown</p></li>
+      <li><span class="o-stat">0</span><p class="o-find">crashes in snow. DC gets 13.7 inches a year</p><p class="o-label mono act">Option</p><p class="o-act-text">Ask for winter-testing results before full service</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 11 End -->
+<section class="scene end" id="s-end" data-label="Explore">
+  <div class="wrap">
+    <p class="sec"><b>12</b> Your turn again</p>
+    <h2>Explore the crashes yourself</h2>
+    <p class="lede-sm">Filter by state, company, what the robotaxi hit and weather, and read the narratives behind the numbers.</p>
+    <a class="cta" id="explorer-link" href="#" target="_blank" rel="noopener">Open the crash explorer →</a>
+    <div class="about">
+      <p><span class="mono">DATA</span> NHTSA Standing General Order on Crash Reporting, ADS incident reports submitted June 16, 2025 to September 15, 2026, deduplicated to one row per crash (1,550 crashes). Locations are redacted and dates are month and year only.</p>
+      <p><span class="mono">METHODS</span> Association rule mining in Python (mlxtend); structural topic model in R (stm), with K = 9 topics chosen from diagnostics for K = 4 to 15 and by reading the topics.</p>
+      <p><span class="mono">LIMITS</span> Reports are written by the companies, injuries are alleged, and Waymo files 83% of reports. Patterns describe reported crashes, not their causes.</p>
+      <p class="mono small muted" id="byline">PPOL 5205 · Concept Showcase · Georgetown University</p>
+    </div>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="scenes.js"></script>
+<script src="cover.js"></script>
+<script src="story.js"></script>
+</body>
+</html>
